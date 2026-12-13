@@ -1,0 +1,4 @@
+interface:
+  display_name: "IterHint"
+  short_description: "Build and audit state-driven React task guides"
+  default_prompt: "Use $iterhint to inspect the current workflow and implement a contextual guide with validation and browser tests."

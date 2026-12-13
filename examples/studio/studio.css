@@ -1,0 +1,142 @@
+body {
+  margin: 0;
+  background: #f3f5fa;
+  color: #192033;
+  font: 15px/1.5 system-ui;
+  --ih-accent: #4640cb;
+}
+main {
+  max-width: 880px;
+  margin: auto;
+  padding: 0 5vw;
+}
+main > header,
+main > header div,
+.heading,
+.tools,
+.projects li,
+aside {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+main > header,
+.heading {
+  justify-content: space-between;
+  padding: 24px 0;
+}
+main > header {
+  border-bottom: 1px solid #d9dfeb;
+}
+strong {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+small,
+aside,
+main > header div {
+  color: #59647c;
+  font-size: 13px;
+  letter-spacing: normal;
+}
+h1 {
+  font-size: 36px;
+  margin: 0;
+  letter-spacing: -0.05em;
+}
+h2 {
+  margin: 0;
+}
+section {
+  margin-top: 6vh;
+}
+section button,
+.editor button,
+input,
+select {
+  background: white;
+  color: inherit;
+  font: inherit;
+  padding: 10px 14px;
+  border: 1px solid #cfd5e1;
+  border-radius: 10px;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+button.primary {
+  background: #4640cb;
+  color: white;
+  border-color: transparent;
+}
+.tools input {
+  flex: 1 1 12rem;
+}
+.projects {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.projects li {
+  padding: 22px;
+  background: white;
+  border-bottom: 1px solid #edf0f6;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.projects small {
+  margin-left: auto;
+}
+.projects i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: #7167ed;
+}
+i[data-color="Amber"] {
+  background: #eba32a;
+}
+i[data-color="Jade"] {
+  background: #2a9f85;
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  background: #15203b55;
+}
+.editor {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  width: min(430px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: white;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 24px 80px #121c4022;
+}
+.editor form,
+.editor label {
+  display: grid;
+  gap: 8px;
+}
+.editor form {
+  gap: 20px;
+}
+.editor .tools {
+  justify-content: end;
+}
+[role="alert"] {
+  color: #a82335;
+}

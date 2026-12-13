@@ -1,13 +1,33 @@
 {
   "name": "iterhint-workspace",
   "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.14"
+  },
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "test": "node --experimental-strip-types --test packages/core/test/*.test.ts"
+    "build": "npm run build -w @iterhint/core && npm run build -w @iterhint/react",
+    "test": "node --experimental-strip-types --test packages/core/test/*.test.ts",
+    "demo": "npm run build && vite examples/studio",
+    "build:demo": "tsc -p examples/studio && vite build examples/studio",
+    "test:browser": "node tests/browser.mjs",
+    "check": "npm run build && npm test && npm run build:demo && npm run test:browser",
+    "test:pack": "node tests/packed.mjs",
+    "format": "prettier --write packages/core/src packages/react/src examples/studio/*.tsx examples/studio/*.css tests/*.mjs packages/core/test",
+    "verify": "npm run check && npm run test:pack"
   },
-  "engines": {
-    "node": ">=22.14"
-  }
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright": "^1.58",
+    "prettier": "^3.10.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^8"
+  },
+  "type": "module"
 }
