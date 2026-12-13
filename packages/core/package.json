@@ -1,7 +1,6 @@
 {
   "name": "@iterhint/core",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "files": [
     "dist"
@@ -15,5 +14,27 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "description": "Framework-independent state-driven workflow engine for interactive in-app guides.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tapiwax/iterhint.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/tapiwax/iterhint#readme",
+  "bugs": {
+    "url": "https://github.com/tapiwax/iterhint/issues"
+  },
+  "keywords": [
+    "guides",
+    "onboarding",
+    "walkthrough",
+    "accessibility",
+    "workflow"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

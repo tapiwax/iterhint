@@ -6,7 +6,7 @@ IterHint guides people through real work. The user performs each action. The hos
 
 ## Repository and release plan
 
-Keep work on local development. Do not push development or move changes to main without explicit direction. Packages are private during extraction. The proposed public site is iterhint.tapiwax.com. No npm scope, licence, release or public branding clearance is assumed.
+Develop locally on development. Promote approved changes to main. Keep the development branch local. The core and React packages use the @iterhint scope and MIT licence.
 
 ## Reference behaviour
 
@@ -42,4 +42,4 @@ The five lookup tasks remain available in read-only mode. Branch codes follow th
 
 The core, React adapter, example, browser checks and agent instructions now live in this workspace. Guide definitions for the thirteen banking workflows remain in the host. The React package provides a declarative adapter and the lower-level integration used by the reference. The project library demo uses synthetic records.
 
-Next work includes broader browser and assistive technology testing, a separate QPayroll migration decision, independent agent trials, licensing and namespace confirmation. See the root README for use and verification.
+Next work includes broader browser and assistive technology testing, a separate QPayroll migration decision, and independent agent trials. See the root README for use and verification.

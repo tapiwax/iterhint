@@ -1,7 +1,6 @@
 {
   "name": "@iterhint/react",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "files": [
     "dist"
@@ -25,5 +24,27 @@
   "peerDependencies": {
     "react": "^18.3 || ^19",
     "react-dom": "^18.3 || ^19"
+  },
+  "description": "Interactive React guides with a virtual cursor, adaptive prompts and an inactivity spotlight.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tapiwax/iterhint.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/tapiwax/iterhint#readme",
+  "bugs": {
+    "url": "https://github.com/tapiwax/iterhint/issues"
+  },
+  "keywords": [
+    "guides",
+    "onboarding",
+    "walkthrough",
+    "accessibility",
+    "react"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

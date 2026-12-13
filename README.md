@@ -1,12 +1,16 @@
 # IterHint 0.1.0
 
-A private developer preview of contextual help for React. Users perform real tasks. IterHint observes application state, points to the next control and waits for the host to confirm success. No AI service, telemetry or network request is required by the runtime.
+Interactive contextual help for React. Users perform real tasks. IterHint observes application state, points to the next control and waits for the host to confirm success. No AI service, telemetry or network request is required by the runtime.
 
 ## Try the studio
 
 Use Node 24 and npm. From the repository root run `npm ci`, then `npm run demo`. Open the local address printed by Vite. Select **Guide me → Create a project**. The demo uses in-memory records. Try a duplicate name, enable **Simulate one failed save** before starting, or turn on **Read-only mode**.
 
-## Use the packages locally
+## Installation
+
+For React applications, install `npm install @iterhint/react` and import `@iterhint/react/styles.css` once. For other renderers, use `npm install @iterhint/core`. Both packages are ESM.
+
+## Local development
 
 Run `npm run build`. The workspace contains two ESM packages with TypeScript declarations. The React adapter uses Base UI and Lucide. It ships its own stylesheet and needs no Tailwind configuration.
 
@@ -15,7 +19,7 @@ Run `npm run build`. The workspace contains two ESM packages with TypeScript dec
 - [Studio](examples/studio/main.tsx) demonstrates a modal form, search and filtering.
 - [Agent skill](skills/iterhint/SKILL.md) explains how to discover and implement workflows. It is optional and stays outside the runtime.
 
-To test from another project, run `npm pack ./packages/core` and `npm pack ./packages/react` after building. Install both local tarballs in the same npm command alongside React and React DOM. Use a single React instance. These names have not been published by this project.
+To test from another project, run `npm pack ./packages/core` and `npm pack ./packages/react` after building. Install both local tarballs in the same npm command alongside React and React DOM. Use a single React instance.
 
 ## Minimal React example
 
@@ -73,3 +77,7 @@ Set `--ih-accent`, `--ih-surface`, `--ih-ink`, `--ih-muted`, `--ih-line`, `--ih-
 - Manual accessibility checks should include actual screen-reader announcements of prompt changes, restored focus, 200% zoom, forced colours and reduced motion.
 
 See [release notes](CHANGELOG.md) and [reference workflows](docs/handover.md).
+
+## Licence
+
+[MIT](LICENSE)
