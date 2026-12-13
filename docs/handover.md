@@ -38,7 +38,7 @@ The reference is the QPayroll desktop Banks module at commit 799750e44. Leave th
 
 The five lookup tasks remain available in read-only mode. Branch codes follow the parent code and must be unique within that bank. SWIFT and IBAN are optional. A refresh failure after a successful save must not trigger another save.
 
-## 0.1.0 boundary
+## Project scope
 
 The core, React adapter, example, browser checks and agent instructions now live in this workspace. Guide definitions for the thirteen banking workflows remain in the host. The React package provides a declarative adapter and the lower-level integration used by the reference. The project library demo uses synthetic records.
 

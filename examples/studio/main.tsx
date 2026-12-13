@@ -204,9 +204,7 @@ function Studio() {
   return (
     <main>
       <header>
-        <strong>
-          IterHint <small>0.1.0</small>
-        </strong>
+        <strong>IterHint</strong>
         <div>
           <ThemeControl /> Guide me {guide.menu}
         </div>
