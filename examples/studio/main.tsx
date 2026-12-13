@@ -1,9 +1,48 @@
-import { StrictMode, useState } from "react";
+import { StrictMode, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Dialog } from "@base-ui/react/dialog";
 import { useIterHint, type Task } from "@iterhint/react";
 import "@iterhint/react/styles.css";
 import "./studio.css";
+
+const themeKey = "iterhint.studio.theme";
+
+function ThemeControl() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(themeKey);
+      return saved === "dark" || saved === "light" ? saved : "system";
+    } catch {
+      return "system";
+    }
+  });
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  return (
+    <select
+      className="theme"
+      aria-label="Theme"
+      title="Theme"
+      value={theme}
+      onChange={(event) => {
+        const value = event.currentTarget.value;
+        setTheme(value);
+        try {
+          localStorage.setItem(themeKey, value);
+        } catch {
+          // The selection still works when storage is unavailable.
+        }
+      }}
+    >
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  );
+}
 
 type Snapshot = {
   open: boolean;
@@ -168,7 +207,9 @@ function Studio() {
         <strong>
           IterHint <small>0.1.0</small>
         </strong>
-        <div>Guide me {guide.menu}</div>
+        <div>
+          <ThemeControl /> Guide me {guide.menu}
+        </div>
       </header>
       <section>
         <div className="heading">

@@ -49,6 +49,26 @@ try {
     );
   };
   await page.goto(server.resolvedUrls.local[0]);
+  const theme = page.getByLabel("Theme", { exact: true });
+  const background = () =>
+    page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.equal(await theme.inputValue(), "system");
+  await page.emulateMedia({ colorScheme: "light" });
+  const light = await background();
+  await page.emulateMedia({ colorScheme: "dark" });
+  const dark = await background();
+  assert.notEqual(light, dark);
+  await theme.selectOption("light");
+  assert.equal(await background(), light);
+  await page.reload();
+  assert.equal(await theme.inputValue(), "light");
+  assert.equal(await background(), light);
+  await page.emulateMedia({ colorScheme: "light" });
+  await theme.selectOption("dark");
+  assert.equal(await background(), dark);
+  await theme.selectOption("system");
+  assert.equal(await background(), light);
+  console.log("Passed system theme changes, manual overrides and persistence");
   await page.getByLabel("Simulate one failed save").check();
   await button("Guide me").click();
   await button("Create a project").waitFor();
