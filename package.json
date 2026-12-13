@@ -1,0 +1,13 @@
+{
+  "name": "iterhint-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --test packages/core/test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22.14"
+  }
+}
