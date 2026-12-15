@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (internal)
+
+Resolve eligible targets, collapsed section prerequisites and optional fallback instructions.
+
 ## 0.1.2 (internal)
 
 Search by guide name, description or category, prioritise recommended actions and support keyboard selection.

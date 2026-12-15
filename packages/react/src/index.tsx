@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useState } from "react";
+import { useResolvedTarget } from "./use-resolved-target.js";
 import { nextStep, validateGuide, type Guide } from "@iterhint/core";
 import { GuideHint, GuideMenu, useTaskGuide, type GuideOption } from "./ui.js";
 export * from "./ui.js";
@@ -18,6 +19,7 @@ export type Task<S> = Guide<S> & {
 
 type Options = {
   searchable?: boolean;
+  resolveTargets?: boolean;
   busy?: boolean;
   scope?: string;
   waiting?: string;
@@ -45,6 +47,14 @@ export function useIterHint<S>(
     guide.active && progress?.status === "active"
       ? progress.step.target
       : undefined;
+  const activeStep = progress?.status === "active" ? progress.step : undefined;
+  const fallback = activeStep?.fallback;
+  const resolve = options.resolveTargets || !!fallback;
+  const resolved = useResolvedTarget(
+    resolve ? key : undefined,
+    fallback?.target,
+    guide.point(!!key && resolve).ref,
+  );
   const { state, end, complete } = guide;
   useLayoutEffect(() => {
     if (state === "idle") return;
@@ -83,7 +93,8 @@ export function useIterHint<S>(
     end,
     pauseOrResume: guide.toggle,
     taskId: state === "idle" ? undefined : current?.id,
-    target: (id: string) => guide.point(id === key),
+    target: (id: string) =>
+      resolve ? resolved.bind(id) : guide.point(id === key),
     menu: (
       <GuideMenu
         searchable={options.searchable}
@@ -95,7 +106,11 @@ export function useIterHint<S>(
     hint:
       current && guide.running && progress?.status !== "done" ? (
         <GuideHint guide={guide} step={step?.number ?? count} total={count}>
-          {step?.step.instruction ??
+          {resolved.result?.prerequisite ??
+            (resolved.result?.alternative
+              ? fallback?.instruction
+              : undefined) ??
+            step?.step.instruction ??
             options.waiting ??
             "Waiting for confirmation…"}
         </GuideHint>

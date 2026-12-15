@@ -2,6 +2,7 @@
 export type Step<S> = {
   readonly id: string;
   readonly target: string;
+  readonly fallback?: { readonly target: string; readonly instruction: string };
   readonly instruction: string;
   readonly satisfied: (snapshot: S) => boolean;
 };
