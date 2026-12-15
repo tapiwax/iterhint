@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useResolvedTarget } from "./use-resolved-target.js";
 import { nextStep, validateGuide, type Guide } from "@iterhint/core";
 import { GuideHint, GuideMenu, useTaskGuide, type GuideOption } from "./ui.js";
@@ -12,6 +13,10 @@ export type Task<S> = Guide<S> & {
   recommended?: boolean;
   description: string;
   success: string;
+  confirmation?: (
+    stepId: string,
+    snapshot: S,
+  ) => { label: string; confirm: () => void } | undefined;
   suggestions?: readonly string[];
   available?: (snapshot: S) => boolean;
   initialFocus?: GuideOption["initialFocus"];
@@ -19,6 +24,7 @@ export type Task<S> = Guide<S> & {
 
 type Options = {
   searchable?: boolean;
+  autoPortal?: boolean;
   resolveTargets?: boolean;
   busy?: boolean;
   scope?: string;
@@ -33,7 +39,8 @@ export function useIterHint<S>(
 ) {
   if (new Set(tasks.map((t) => t.id)).size !== tasks.length)
     throw new Error("Use unique IterHint task IDs");
-  const [run, setRun] = useState<{ id: string; scope?: string; initial: S }>();
+  type Run = { id: string; scope?: string; initial: S; parent?: Run };
+  const [run, setRun] = useState<Run>();
   const available = tasks.filter((t) => t.available?.(snapshot) ?? true);
   const current =
     run && run.scope === options.scope
@@ -57,11 +64,41 @@ export function useIterHint<S>(
   );
   const { state, end, complete } = guide;
   useLayoutEffect(() => {
-    if (state === "idle") return;
+    if (state === "idle") {
+      if (run) setRun(undefined);
+      return;
+    }
     if (!current) end();
     else if (progress?.status === "done" && state !== "done") complete();
-  }, [current, state, end, complete, progress?.status]);
+  }, [current, state, end, complete, progress?.status, run]);
 
+  function begin(task: Task<S>, parent?: Run) {
+    validateGuide(task);
+    setRun({ id: task.id, initial: snapshot, scope: options.scope, parent });
+    guide.start();
+  }
+  function startNested(id: string) {
+    const child = available.find((t) => t.id === id);
+    if (!current || !child || !guide.running) return false;
+    for (let p = run; p; p = p.parent) if (p.id === id) return false;
+    begin(child, run);
+    return true;
+  }
+  const parent = run?.parent;
+  const previous =
+    current && parent ? available.find((t) => t.id === parent.id) : undefined;
+  function resumeParent() {
+    if (!previous || !parent) return;
+    setRun(parent);
+    guide.start();
+  }
+  const back = previous
+    ? {
+        title: "Return to " + previous.title,
+        description: "Continue the previous guide.",
+        start: resumeParent,
+      }
+    : undefined;
   const choices = available.map((task) => ({
     id: task.id,
     title: task.title,
@@ -70,24 +107,59 @@ export function useIterHint<S>(
     description: task.description,
     stepCount: task.steps.length,
     initialFocus: task.initialFocus,
-    start: () => {
-      validateGuide(task);
-      setRun({ id: task.id, initial: snapshot, scope: options.scope });
-      guide.start();
-    },
+    start: () => begin(task),
   }));
   const completion =
     current && state === "done"
       ? {
           message: current.success,
           dismiss: end,
-          suggestions: [...new Set(current.suggestions ?? [])].flatMap((id) =>
-            choices.filter((t) => t.id === id),
-          ),
+          suggestions: back
+            ? [back]
+            : [...new Set(current.suggestions ?? [])].flatMap((id) =>
+                choices.filter((t) => t.id === id),
+              ),
         }
       : undefined;
   const step = progress?.status === "active" ? progress : undefined;
   const count = current?.steps.length ?? 0;
+  const host =
+    options.autoPortal && guide.targetElement?.isConnected
+      ? guide.targetElement.closest(
+          '[role="dialog"],[role="alertdialog"],dialog[open]',
+        )
+      : null;
+  const confirmation =
+    step &&
+    !resolved.result?.alternative &&
+    !resolved.result?.prerequisite &&
+    guide.targetElement
+      ? current?.confirmation?.(step.step.id, snapshot)
+      : undefined;
+  const hint =
+    current && guide.running && progress?.status !== "done" ? (
+      <GuideHint guide={guide} step={step?.number ?? count} total={count}>
+        {resolved.result?.prerequisite ??
+          (resolved.result?.alternative ? fallback?.instruction : undefined) ??
+          step?.step.instruction ??
+          options.waiting ??
+          "Waiting for confirmation…"}
+        {confirmation && (
+          <button
+            type="button"
+            disabled={options.busy}
+            onClick={confirmation.confirm}
+          >
+            {confirmation.label}
+          </button>
+        )}
+        {back && (
+          <button type="button" onClick={resumeParent}>
+            {back.title}
+          </button>
+        )}
+      </GuideHint>
+    ) : null;
   return {
     state,
     end,
@@ -103,17 +175,32 @@ export function useIterHint<S>(
       />
     ),
     cursor: current ? guide.cursor : null,
-    hint:
-      current && guide.running && progress?.status !== "done" ? (
-        <GuideHint guide={guide} step={step?.number ?? count} total={count}>
-          {resolved.result?.prerequisite ??
-            (resolved.result?.alternative
-              ? fallback?.instruction
-              : undefined) ??
-            step?.step.instruction ??
-            options.waiting ??
-            "Waiting for confirmation…"}
-        </GuideHint>
-      ) : null,
+    hint: host && hint ? createPortal(hint, host) : hint,
+    startNested,
+    resumeParent,
+    parentId: previous?.id,
+  };
+}
+
+/** Mount above routing. Call show only on a confirmed host result. */
+export function useWorkspaceCompletion(scope: string) {
+  const [notice, setNotice] = useState<{ scope: string; message: string }>();
+  const active = notice?.scope === scope ? notice : undefined;
+  useLayoutEffect(() => {
+    if (notice && !active) setNotice(undefined);
+  }, [notice, active]);
+  return {
+    show: (message: string) => setNotice({ scope, message }),
+    dialog: active ? (
+      <GuideMenu
+        nested
+        tasks={[]}
+        completion={{
+          message: active.message,
+          suggestions: [],
+          dismiss: () => setNotice(undefined),
+        }}
+      />
+    ) : null,
   };
 }

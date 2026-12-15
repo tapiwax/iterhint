@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (internal)
+
+Preserve nested sessions, portal prompts into active dialogs, support host confirmation actions and show completion across routes.
+
 ## 0.1.3 (internal)
 
 Resolve eligible targets, collapsed section prerequisites and optional fallback instructions.

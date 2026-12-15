@@ -196,7 +196,7 @@ export function GuideMenu({
       <CircleHelpIcon />
     </Dialog.Trigger>
   );
-  if (!tasks.length) return null;
+  if (!tasks.length && !completion) return null;
   return (
     <Dialog.Root
       open={choosing || Boolean(completion)}
@@ -206,7 +206,9 @@ export function GuideMenu({
         setChoosing(true);
       }}
     >
-      {!nested && (slot ? createPortal(trigger, slot) : trigger)}
+      {!nested &&
+        tasks.length > 0 &&
+        (slot ? createPortal(trigger, slot) : trigger)}
       <Dialog.Portal>
         <Dialog.Backdrop
           className="ih-backdrop"
@@ -235,10 +237,14 @@ export function GuideMenu({
             <Dialog.Description>
               {summary && (
                 <span className="ih-block">
-                  Would you like help with another task?
+                  {tasks.length
+                    ? "Would you like help with another task?"
+                    : "Task complete."}
                 </span>
               )}
-              Use ↑ ↓ or J / K to move, Enter to start and Esc to close.
+              {tasks.length
+                ? "Use ↑ ↓ or J / K to move, Enter to start and Esc to close."
+                : "Press Esc to close."}
             </Dialog.Description>
           </header>
           {search && (
@@ -283,9 +289,11 @@ export function GuideMenu({
           </div>
           {summary && (
             <div className="ih-footer">
-              <button type="button" onClick={showAll}>
-                All guides
-              </button>
+              {tasks.length > 0 && (
+                <button type="button" onClick={showAll}>
+                  All guides
+                </button>
+              )}
               <button type="button" onClick={close}>
                 Dismiss
               </button>
@@ -323,6 +331,7 @@ export function useTaskGuide({ busy = false } = {}) {
     running,
     active,
     setHint,
+    targetElement: target,
     start: () =>
       update((current) => ({ session: current.session + 1, state: "active" })),
     toggle: () => update({ session, state: active ? "paused" : "active" }),

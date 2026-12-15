@@ -1,5 +1,7 @@
 # IterHint
 
+[Internal guide features](docs/internal-guides.md) are available on local development builds.
+
 Interactive contextual help for React. Users perform real tasks. IterHint observes application state, points to the next control and waits for the host to confirm success. No AI service, telemetry or network request is required by the runtime.
 
 ## Try the studio

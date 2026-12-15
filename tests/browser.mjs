@@ -1,3 +1,4 @@
+import { journeys } from "./journeys.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -171,6 +172,7 @@ try {
   await page.mouse.move(30, 20);
   await spot.waitFor({ state: "hidden" });
   await button("End guide").click();
+  await journeys(page);
   assert.deepEqual(errors, []);
   console.log(
     "Passed permissions, narrow screen, motion settings and inactivity spotlight",
