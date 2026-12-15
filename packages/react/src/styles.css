@@ -348,3 +348,21 @@
     transition: transform 500ms ease-in-out;
   }
 }
+.ih-category {
+  margin: 12px 12px 4px;
+  color: var(--muted);
+  font-size: 0.875em;
+}
+.ih-search {
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 8px 16px;
+  padding: 10px;
+  min-width: 0;
+}
+.ih-search:focus-visible {
+  outline: 2px solid var(--accent);
+}

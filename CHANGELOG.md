@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (internal)
+
+Search by guide name, description or category, prioritise recommended actions and support keyboard selection.
+
 ## 0.1.1 (internal)
 
 Guard disconnected prompts, fall back when native popovers fail and fade only overflowing guide list edges.

@@ -7,6 +7,8 @@ export type { Guide, Step, Progress } from "@iterhint/core";
 
 export type Task<S> = Guide<S> & {
   title: string;
+  category?: string;
+  recommended?: boolean;
   description: string;
   success: string;
   suggestions?: readonly string[];
@@ -14,7 +16,12 @@ export type Task<S> = Guide<S> & {
   initialFocus?: GuideOption["initialFocus"];
 };
 
-type Options = { busy?: boolean; scope?: string; waiting?: string };
+type Options = {
+  searchable?: boolean;
+  busy?: boolean;
+  scope?: string;
+  waiting?: string;
+};
 
 /** Render menu and cursor once. Render hint inside the current focus scope. */
 export function useIterHint<S>(
@@ -48,6 +55,8 @@ export function useIterHint<S>(
   const choices = available.map((task) => ({
     id: task.id,
     title: task.title,
+    category: task.category,
+    recommended: task.recommended,
     description: task.description,
     stepCount: task.steps.length,
     initialFocus: task.initialFocus,
@@ -75,7 +84,13 @@ export function useIterHint<S>(
     pauseOrResume: guide.toggle,
     taskId: state === "idle" ? undefined : current?.id,
     target: (id: string) => guide.point(id === key),
-    menu: <GuideMenu tasks={choices} completion={completion} />,
+    menu: (
+      <GuideMenu
+        searchable={options.searchable}
+        tasks={choices}
+        completion={completion}
+      />
+    ),
     cursor: current ? guide.cursor : null,
     hint:
       current && guide.running && progress?.status !== "done" ? (

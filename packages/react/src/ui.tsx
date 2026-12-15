@@ -22,6 +22,9 @@ import { useGuidePopover } from "./use-guide-popover.js";
 export const GuideSlot = createContext<HTMLElement | null>(null);
 
 export type GuideOption = {
+  category?: string;
+  recommended?: boolean;
+  id?: string;
   title: string;
   description: string;
   stepCount?: number;
@@ -96,7 +99,12 @@ function GuideList({
       className="ih-list"
     >
       {options.map((task, index) => (
-        <li key={task.title}>
+        <li key={task.id ?? task.title}>
+          {!suggested &&
+            task.category &&
+            options[index - 1]?.category !== task.category && (
+              <h3 className="ih-category">{task.category}</h3>
+            )}
           <button
             type="button"
             tabIndex={index === Math.min(active, options.length - 1) ? 0 : -1}
@@ -117,7 +125,12 @@ function GuideList({
                 <span aria-hidden className="ih-label">
                   {task.title}
                 </span>
-                <span className="ih-desc">{task.description}</span>
+                <span className="ih-desc">
+                  {task.recommended && !suggested && (
+                    <strong>Recommended · </strong>
+                  )}
+                  {task.description}
+                </span>
               </span>
               {task.stepCount != null && task.stepCount > 0 && (
                 <span className="ih-count">
@@ -137,16 +150,32 @@ export function GuideMenu({
   tasks,
   completion,
   nested = false,
+  searchable,
 }: {
   tasks: GuideOption[];
   completion?: Completion;
   nested?: boolean;
+  searchable?: boolean;
 }) {
   const focus = useRef<GuideOption["initialFocus"]>(undefined);
   const slot = useContext(GuideSlot);
   const [choosing, setChoosing] = useState(false);
   const summary = !choosing && completion;
+  const [query, setQuery] = useState("");
+  const search = !summary && (searchable ?? (tasks.length > 8 || !!query));
+  const filter = search ? query.trim().toLocaleLowerCase() : "";
+  const visible = summary
+    ? summary.suggestions
+    : tasks
+        .filter((t) =>
+          [t.title, t.description, t.category]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(filter),
+        )
+        .sort((a, b) => Number(!!b.recommended) - Number(!!a.recommended));
   const close = () => {
+    setQuery("");
     setChoosing(false);
     completion?.dismiss();
   };
@@ -212,12 +241,40 @@ export function GuideMenu({
               Use ↑ ↓ or J / K to move, Enter to start and Esc to close.
             </Dialog.Description>
           </header>
+          {search && (
+            <input
+              type="search"
+              className="ih-search"
+              placeholder="Search guides"
+              aria-label="Search guides"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.nativeEvent.isComposing ||
+                  e.altKey ||
+                  e.ctrlKey ||
+                  e.metaKey ||
+                  !["ArrowDown", "Enter"].includes(e.key)
+                )
+                  return;
+                e.preventDefault();
+                const first = firstGuide.current?.querySelector("button");
+                if (e.key === "Enter") first?.click();
+                else first?.focus();
+              }}
+            />
+          )}
+          {search && !visible.length && (
+            <p role="status">No matching guides. Try a different search.</p>
+          )}
           <div ref={firstGuide} className="ih-body">
             <GuideList
-              key={summary ? "summary" : "choices"}
+              key={summary ? "summary" : "choices-" + filter}
               suggested={Boolean(summary)}
-              options={summary ? summary.suggestions : tasks}
+              options={visible}
               select={(task) => {
+                setQuery("");
                 focus.current = task.initialFocus;
                 setChoosing(false);
                 task.start();
