@@ -237,7 +237,7 @@
   margin: 0;
   padding: 8px;
   list-style: none;
-  scroll-padding: 8px;
+  scroll-padding: 1rem;
 }
 .ih-list li + li {
   border-top: 1px solid var(--line);

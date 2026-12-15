@@ -80,28 +80,38 @@ export function useGuidePopover(
   const last = useRef<{ target: HTMLElement; point: Point } | null>(null);
 
   useLayoutEffect(() => {
-    if (!panel) return;
+    // A sheet transition can detach the old prompt before its ref update commits.
+    if (
+      !panel?.isConnected ||
+      !panel.hasAttribute("popover") ||
+      !panel.showPopover
+    )
+      return;
     // The native top layer escapes transformed and scrolling dialog ancestors
     // while retaining the original DOM order and modal focus scope.
-    if (
-      panel.hasAttribute("popover") &&
-      panel.showPopover &&
-      !panel.matches(":popover-open")
-    )
-      panel.showPopover();
-    return () => {
-      if (panel.isConnected && panel.hasAttribute("popover"))
-        panel.hidePopover?.();
+    const setOpen = (open: boolean) => {
+      if (!panel.isConnected || !panel.hasAttribute("popover")) return;
+      try {
+        if (open) panel.showPopover();
+        else panel.hidePopover?.();
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error;
+        // Keep the ordinary positioned prompt if the WebView rejects the top layer.
+        panel.removeAttribute("popover");
+      }
     };
+    setOpen(true);
+    return () => setOpen(false);
   }, [panel]);
 
   useLayoutEffect(() => {
-    if (!panel) return;
+    if (!panel?.isConnected) return;
     const anchor = active ? target : last.current?.target;
     let frame = 0;
     let animation: Animation | undefined;
     const place = () => {
       frame = 0;
+      if (!panel.isConnected) return;
       const width = panel.offsetWidth;
       const height = panel.offsetHeight;
       const viewport = { x: window.innerWidth, y: window.innerHeight };

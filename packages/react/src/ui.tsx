@@ -16,6 +16,7 @@ import {
   MousePointer2Icon,
 } from "lucide-react";
 import { Dialog } from "@base-ui/react/dialog";
+import { useListScrollMask } from "./use-list-scroll-mask.js";
 import { useGuidePopover } from "./use-guide-popover.js";
 
 export const GuideSlot = createContext<HTMLElement | null>(null);
@@ -44,6 +45,7 @@ function GuideList({
   select: (task: GuideOption) => void;
 }) {
   const id = useId();
+  const fade = useListScrollMask();
   const [active, setActive] = useState(0);
 
   function navigate(event: React.KeyboardEvent<HTMLUListElement>) {
@@ -85,6 +87,10 @@ function GuideList({
 
   return (
     <ul
+      ref={fade.ref}
+      style={fade.style}
+      data-overflow-state={fade.edge}
+      onScroll={fade.refresh}
       aria-label={suggested ? "Suggested guides" : "Available guides"}
       onKeyDown={navigate}
       className="ih-list"

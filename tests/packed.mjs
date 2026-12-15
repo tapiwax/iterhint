@@ -16,7 +16,7 @@ try {
     const [pkg] = JSON.parse(
       npm(["pack", "./packages/" + name, "--pack-destination", cwd, "--json"]),
     );
-    assert.equal(pkg.version, "0.1.0");
+    assert.equal(pkg.version, process.env.npm_package_version);
     assert(pkg.files.some((file) => file.path === "dist/index.d.ts"));
     assert(!pkg.files.some((file) => file.path.startsWith("src/")));
     return "./" + pkg.filename;
@@ -52,7 +52,7 @@ try {
     stdio: "inherit",
   });
   console.log(
-    "Both 0.1.0 archives installed and imported in an isolated consumer",
+    "Both IterHint archives installed and imported in an isolated consumer",
   );
 } finally {
   if (

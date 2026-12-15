@@ -49,6 +49,22 @@ try {
     );
   };
   await page.goto(server.resolvedUrls.local[0]);
+  await page.evaluate(() => {
+    HTMLElement.prototype.showPopover = function () {
+      throw new DOMException("transition", "InvalidStateError");
+    };
+  });
+  await button("Guide me").click();
+  const list = page.locator(".ih-list");
+  await list.evaluate((el) => (el.style.maxHeight = "105px"));
+  await page.locator('[data-overflow-state="start"]').waitFor();
+  await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await page.locator('[data-overflow-state="end"]').waitFor();
+  await button("Create a project").click();
+  await prompt.waitFor();
+  assert.equal(await prompt.getAttribute("popover"), null);
+  await button("End guide").click();
+  await page.reload();
   const theme = page.getByLabel("Theme", { exact: true });
   const background = () =>
     page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);

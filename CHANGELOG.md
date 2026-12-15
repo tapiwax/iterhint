@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (internal)
+
+Guard disconnected prompts, fall back when native popovers fail and fade only overflowing guide list edges.
+
 ## 0.1.0 · 14 December 2026
 
 Initial release. The reference behaviour comes from QPayroll commit 799750e44.
