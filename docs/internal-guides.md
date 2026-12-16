@@ -1,7 +1,6 @@
-# Internal guide features
+# Guide features
 
-These changes are local to development. The public package remains at 0.1.0.
-Use the workspace builds for testing.
+The examples below use the React integration.
 
 ## Menu
 

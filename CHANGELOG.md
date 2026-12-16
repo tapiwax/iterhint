@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.5 (internal)
+## 0.1.5 · 16 December 2026
+
+Includes the internal milestones below from 0.1.1 through 0.1.4.
 
 Add a browser runtime with Vue, Angular and Svelte integrations. Share positioning, target selection, spotlight geometry and styles with React.
 

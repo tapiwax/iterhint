@@ -2,7 +2,7 @@
 
 Interactive contextual help for web applications. Users perform real tasks. IterHint observes application state, points to the next control and waits for the host to confirm success. No AI service, telemetry or network request is required by the runtime.
 
-[Internal guide features](docs/internal-guides.md) are available on local development builds.
+See [guide features](docs/internal-guides.md) for search, fallback targets and nested workflows.
 
 ## Try plain JavaScript
 
@@ -13,8 +13,6 @@ Run `npm run demo:dom` from the workspace after `npm ci`. Open the printed URL a
 Use Node 24 and npm. From the repository root run `npm ci`, then `npm run demo`. Open the local address printed by Vite. Select **Guide me → Create a project**. The demo uses in-memory records. Try a duplicate name, enable **Simulate one failed save** before starting, or turn on **Read-only mode**.
 
 ## Choose an integration
-
-The new browser and framework packages are internal builds. The public release currently includes Core and React.
 
 | Environment | Package | Entry point |
 | --- | --- | --- |
@@ -30,7 +28,18 @@ The browser adapters use stable tasks and controls marked with `data-iterhint`. 
 
 ## Public installation
 
-For React applications, install `npm install @iterhint/react` and import `@iterhint/react/styles.css` once. For other renderers, use `npm install @iterhint/core`. Both packages are ESM.
+Choose the command for your application. All packages use ESM.
+
+| Environment | Install |
+| --- | --- |
+| JavaScript or TypeScript | `npm install @iterhint/dom` |
+| React | `npm install @iterhint/react` |
+| Vue | `npm install @iterhint/vue @iterhint/dom` |
+| Angular | `npm install @iterhint/angular @iterhint/dom` |
+| Svelte | `npm install @iterhint/svelte @iterhint/dom` |
+| Custom renderer | `npm install @iterhint/core` |
+
+Import `@iterhint/react/styles.css` once for React or `@iterhint/dom/styles.css` for the other browser integrations.
 
 ## Local development
 
