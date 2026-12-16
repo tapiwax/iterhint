@@ -1,8 +1,8 @@
-# IterHint
-
-[Internal guide features](docs/internal-guides.md) are available on local development builds.
+<h1><img src="./logo.svg" alt="IterHint" width="280"></h1>
 
 Interactive contextual help for web applications. Users perform real tasks. IterHint observes application state, points to the next control and waits for the host to confirm success. No AI service, telemetry or network request is required by the runtime.
+
+[Internal guide features](docs/internal-guides.md) are available on local development builds.
 
 ## Try plain JavaScript
 
