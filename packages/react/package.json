@@ -1,6 +1,6 @@
 {
   "name": "@iterhint/react",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "files": [
     "dist"
@@ -14,12 +14,13 @@
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"require('fs').copyFileSync('src/styles.css','dist/styles.css')\""
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').copyFileSync('../dom/src/styles.css','dist/styles.css')\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@iterhint/core": "0.1.4",
-    "lucide-react": "^1.91.0"
+    "@iterhint/core": "0.1.5",
+    "lucide-react": "^1.91.0",
+    "@iterhint/dom": "0.1.5"
   },
   "peerDependencies": {
     "react": "^18.3 || ^19",

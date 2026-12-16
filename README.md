@@ -2,26 +2,46 @@
 
 [Internal guide features](docs/internal-guides.md) are available on local development builds.
 
-Interactive contextual help for React. Users perform real tasks. IterHint observes application state, points to the next control and waits for the host to confirm success. No AI service, telemetry or network request is required by the runtime.
+Interactive contextual help for web applications. Users perform real tasks. IterHint observes application state, points to the next control and waits for the host to confirm success. No AI service, telemetry or network request is required by the runtime.
+
+## Try plain JavaScript
+
+Run `npm run demo:dom` from the workspace after `npm ci`. Open the printed URL and select **Guide me → Create a project**. The [example](examples/browser/main.js) stores data in memory and uses only the DOM and Core packages at runtime.
 
 ## Try the studio
 
 Use Node 24 and npm. From the repository root run `npm ci`, then `npm run demo`. Open the local address printed by Vite. Select **Guide me → Create a project**. The demo uses in-memory records. Try a duplicate name, enable **Simulate one failed save** before starting, or turn on **Read-only mode**.
 
-## Installation
+## Choose an integration
+
+The new browser and framework packages are internal builds. The public release currently includes Core and React.
+
+| Environment | Package | Entry point |
+| --- | --- | --- |
+| Plain JavaScript or TypeScript | [@iterhint/dom](packages/dom) | createIterHint |
+| React | [@iterhint/react](packages/react) | useIterHint |
+| Vue 3.5 | [@iterhint/vue](packages/vue) | useIterHint |
+| Angular 20 | [@iterhint/angular](packages/angular) | injectIterHint |
+| Svelte 5 | [@iterhint/svelte](packages/svelte) | iterHint action |
+| Custom renderer | [@iterhint/core](packages/core) | createController |
+
+See the [browser integration](packages/dom) for a task definition and the [working framework examples](tests/adapters.js) for lifecycle integration.
+The browser adapters use stable tasks and controls marked with `data-iterhint`. React retains its existing target bindings.
+
+## Public installation
 
 For React applications, install `npm install @iterhint/react` and import `@iterhint/react/styles.css` once. For other renderers, use `npm install @iterhint/core`. Both packages are ESM.
 
 ## Local development
 
-Run `npm run build`. The workspace contains two ESM packages with TypeScript declarations. The React adapter uses Base UI and Lucide. It ships its own stylesheet and needs no Tailwind configuration.
+Run `npm run build`. The workspace contains six ESM packages with TypeScript declarations. The React adapter uses Base UI and Lucide. It ships its own stylesheet and needs no Tailwind configuration.
 
 - [@iterhint/core](packages/core) exposes `createController`, `validateGuide` and `nextStep` for immutable host snapshots.
 - [@iterhint/react](packages/react) exposes `useIterHint`, plus `useTaskGuide`, `GuideSlot`, `GuideMenu` and `GuideHint` for custom flows.
 - [Studio](examples/studio/main.tsx) demonstrates a modal form, search and filtering.
 - [Agent skill](skills/iterhint/SKILL.md) explains how to discover and implement workflows. It is optional and stays outside the runtime.
 
-To test from another project, run `npm pack ./packages/core` and `npm pack ./packages/react` after building. Install both local tarballs in the same npm command alongside React and React DOM. Use a single React instance.
+For internal testing, build first and pack core, dom and your preferred adapter with `npm pack ./packages/<name>`. Install their local tarballs together alongside the host framework. Import `@iterhint/dom/styles.css` once for the browser adapters or keep the existing React stylesheet import.
 
 ## Minimal React example
 

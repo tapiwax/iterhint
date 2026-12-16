@@ -1,0 +1,46 @@
+{
+  "name": "@iterhint/angular",
+  "version": "0.1.5",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "description": "State-driven interactive guides for angular.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tapiwax/iterhint.git",
+    "directory": "packages/angular"
+  },
+  "homepage": "https://github.com/tapiwax/iterhint#readme",
+  "bugs": {
+    "url": "https://github.com/tapiwax/iterhint/issues"
+  },
+  "keywords": [
+    "guides",
+    "onboarding",
+    "walkthrough",
+    "accessibility",
+    "workflow"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@iterhint/dom": "0.1.5"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=20"
+  }
+}

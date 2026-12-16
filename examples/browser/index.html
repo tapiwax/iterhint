@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IterHint · Plain JavaScript</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f5f6f8;
+        color: #20232a;
+        font: 16px/1.5 system-ui;
+      }
+      main {
+        max-width: 34rem;
+        margin: 12vh auto;
+        padding: 1rem;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      form {
+        padding: 1.5rem;
+        border: 1px solid #dadde4;
+        background: white;
+        border-radius: 1rem;
+      }
+      main button,
+      input {
+        font: inherit;
+        border: 1px solid #cfd3da;
+        background: white;
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.9rem;
+      }
+      main button {
+        cursor: pointer;
+      }
+      form button {
+        background: #275bd6;
+        color: white;
+        border: none;
+      }
+      input {
+        box-sizing: border-box;
+        display: block;
+        width: 100%;
+        margin: 0.4rem 0 1.25rem;
+      }
+      output {
+        display: block;
+        margin-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Project library</h1>
+        <button id="help">Guide me</button>
+      </header>
+      <form>
+        <label>Project name<input required data-iterhint="name" /></label>
+        <button data-iterhint="save">Create project</button>
+      </form>
+      <output aria-live="polite">Projects are kept only on this page.</output>
+      <ul></ul>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

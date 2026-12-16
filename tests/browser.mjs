@@ -89,6 +89,10 @@ try {
   await page.getByLabel("Simulate one failed save").check();
   await button("Guide me").click();
   await button("Create a project").waitFor();
+  await page.waitForFunction(
+    () =>
+      document.activeElement?.getAttribute("aria-label") === "Create a project",
+  );
   await page.keyboard.press("j");
   await page.waitForFunction(
     () =>

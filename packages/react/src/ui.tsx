@@ -1,4 +1,5 @@
 "use client";
+import { spotlightMask } from "@iterhint/dom/shared";
 import {
   createContext,
   useContext,
@@ -481,37 +482,6 @@ function GuideCursor({
 }
 
 const quiet = { pulse: false, mask: "" };
-
-// Feather both light pools so the blur and tint fade together, even where they overlap.
-function spotlightMask(target: HTMLElement, hint: HTMLElement | null) {
-  const rect = target.getBoundingClientRect();
-  if (
-    !rect.width ||
-    !rect.height ||
-    rect.right <= 0 ||
-    rect.bottom <= 0 ||
-    rect.left >= window.innerWidth ||
-    rect.top >= window.innerHeight
-  )
-    return "";
-  const top = document.elementFromPoint?.(
-    rect.left + rect.width / 2,
-    rect.top + rect.height / 2,
-  );
-  if (top && !target.contains(top)) return "";
-  const light = (box: DOMRect) => {
-    const cx = box.left + box.width / 2;
-    const cy = box.top + box.height / 2;
-    // Small controls get a round pool. Wider fields stretch it along their length.
-    const rx = Math.max(148, box.width * 0.85 + 96);
-    const ry = Math.max(140, box.height * 0.85 + 96);
-    return `radial-gradient(ellipse ${rx}px ${ry}px at ${cx}px ${cy}px, black 48%, rgb(0 0 0 / 94%) 56%, rgb(0 0 0 / 50%) 74%, rgb(0 0 0 / 6%) 92%, transparent 100%)`;
-  };
-  const layers = ["linear-gradient(black 0 0) subtract", light(rect)];
-  const message = hint?.getBoundingClientRect();
-  if (message?.width && message.height) layers.push(light(message));
-  return layers.join(", ");
-}
 
 function useIdleAttention(
   target: HTMLElement | null,

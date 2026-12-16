@@ -1,7 +1,7 @@
 {
   "name": "iterhint-workspace",
   "private": true,
-  "version": "0.1.4",
+  "version": "0.1.5",
   "engines": {
     "node": ">=22.14"
   },
@@ -9,25 +9,32 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @iterhint/core && npm run build -w @iterhint/react",
+    "build": "npm run build -w @iterhint/core && npm run build -w @iterhint/dom && npm run build -w @iterhint/react && npm run build -w @iterhint/vue && npm run build -w @iterhint/angular && npm run build -w @iterhint/svelte",
     "test": "node --experimental-strip-types --test packages/core/test/*.test.ts",
     "demo": "npm run build && vite examples/studio",
-    "build:demo": "tsc -p examples/studio && vite build examples/studio",
+    "build:demo": "tsc -p examples/studio && vite build examples/studio && vite build examples/browser",
     "test:browser": "node tests/browser.mjs",
-    "check": "npm run build && npm test && npm run build:demo && npm run test:browser",
+    "check": "npm run build && npm test && npm run build:demo && npm run test:browser && npm run test:adapters",
     "test:pack": "node tests/packed.mjs",
-    "format": "prettier --write packages/core/src packages/react/src examples/studio/*.tsx examples/studio/*.css tests/*.mjs packages/core/test",
-    "verify": "npm run check && npm run test:pack"
+    "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,css}\" examples/studio/*.tsx examples/studio/*.css tests/*.mjs packages/core/test",
+    "verify": "npm run check && npm run test:pack",
+    "test:adapters": "node tests/adapters.mjs",
+    "demo:dom": "npm run build -w @iterhint/core && npm run build -w @iterhint/dom && vite examples/browser"
   },
   "devDependencies": {
+    "@angular/compiler": "^20.0.0",
+    "@angular/core": "^20.0.0",
+    "@angular/platform-browser": "^20.3.36",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "playwright": "^1.58",
     "prettier": "^3.10.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "svelte": "^5.0.0",
     "typescript": "^5.9.3",
-    "vite": "^8"
+    "vite": "^8",
+    "vue": "^3.5.0"
   },
   "type": "module"
 }

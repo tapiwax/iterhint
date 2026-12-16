@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 (internal)
+
+Add a browser runtime with Vue, Angular and Svelte integrations. Share positioning, target selection, spotlight geometry and styles with React.
+
 ## 0.1.4 (internal)
 
 Preserve nested sessions, portal prompts into active dialogs, support host confirmation actions and show completion across routes.

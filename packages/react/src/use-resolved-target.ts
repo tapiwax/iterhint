@@ -1,15 +1,6 @@
 import { useId, useState, useLayoutEffect } from "react";
 
-function usable(el: HTMLElement) {
-  return (
-    !el.closest(
-      '[hidden],[inert],[aria-hidden="true"],[data-closed],[data-ending-style],:disabled,[aria-disabled="true"]',
-    ) &&
-    getComputedStyle(el).visibility === "visible" &&
-    el.getClientRects().length > 0
-  );
-}
-
+import { resolveTarget } from "@iterhint/dom/shared";
 export function useResolvedTarget(
   key: string | undefined,
   fallback: string | undefined,
@@ -31,36 +22,11 @@ export function useResolvedTarget(
       const nodes = Array.from(
         document.querySelectorAll<HTMLElement>("[data-ih-candidate]"),
       ).filter((el) => el.dataset.ihCandidate === owner);
-      let target = nodes.find((el) => el.dataset.ihKey === key && usable(el));
-      let prerequisite: string | undefined;
-      if (!target) {
-        for (const node of nodes) {
-          if (node.dataset.ihKey !== key) continue;
-          const panel = node.closest("[hidden][id]");
-          if (!panel) continue;
-          target = Array.from(
-            document.querySelectorAll<HTMLElement>(
-              '[aria-controls][aria-expanded="false"]',
-            ),
-          ).find(
-            (el) =>
-              el
-                .getAttribute("aria-controls")
-                ?.split(/\s+/)
-                .includes(panel.id) && usable(el),
-          );
-          if (target) {
-            prerequisite =
-              target.dataset.ihExpand || "Expand this section to continue.";
-            break;
-          }
-        }
-      }
-      const alternative = !target;
-      if (!target && fallback)
-        target = nodes.find(
-          (el) => el.dataset.ihKey === fallback && usable(el),
-        );
+      const { target, prerequisite, alternative } = resolveTarget(
+        nodes,
+        key!,
+        fallback,
+      );
       if (last !== target) {
         last?.removeAttribute("data-iterhint-target");
         last = target;

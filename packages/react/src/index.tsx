@@ -2,23 +2,13 @@
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useResolvedTarget } from "./use-resolved-target.js";
-import { nextStep, validateGuide, type Guide } from "@iterhint/core";
+import { nextStep, validateGuide } from "@iterhint/core";
 import { GuideHint, GuideMenu, useTaskGuide, type GuideOption } from "./ui.js";
 export * from "./ui.js";
 export type { Guide, Step, Progress } from "@iterhint/core";
 
-export type Task<S> = Guide<S> & {
-  title: string;
-  category?: string;
-  recommended?: boolean;
-  description: string;
-  success: string;
-  confirmation?: (
-    stepId: string,
-    snapshot: S,
-  ) => { label: string; confirm: () => void } | undefined;
-  suggestions?: readonly string[];
-  available?: (snapshot: S) => boolean;
+import type { Task as BrowserTask } from "@iterhint/dom";
+export type Task<S> = BrowserTask<S> & {
   initialFocus?: GuideOption["initialFocus"];
 };
 

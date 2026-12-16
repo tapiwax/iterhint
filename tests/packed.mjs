@@ -12,15 +12,23 @@ const npm = (args, dir = process.cwd()) =>
   });
 
 try {
-  const archives = ["core", "react"].map((name) => {
-    const [pkg] = JSON.parse(
-      npm(["pack", "./packages/" + name, "--pack-destination", cwd, "--json"]),
-    );
-    assert.equal(pkg.version, process.env.npm_package_version);
-    assert(pkg.files.some((file) => file.path === "dist/index.d.ts"));
-    assert(!pkg.files.some((file) => file.path.startsWith("src/")));
-    return "./" + pkg.filename;
-  });
+  const archives = ["core", "dom", "react", "vue", "angular", "svelte"].map(
+    (name) => {
+      const [pkg] = JSON.parse(
+        npm([
+          "pack",
+          "./packages/" + name,
+          "--pack-destination",
+          cwd,
+          "--json",
+        ]),
+      );
+      assert.equal(pkg.version, process.env.npm_package_version);
+      assert(pkg.files.some((file) => file.path === "dist/index.d.ts"));
+      assert(!pkg.files.some((file) => file.path.startsWith("src/")));
+      return "./" + pkg.filename;
+    },
+  );
   writeFileSync(
     join(cwd, "package.json"),
     JSON.stringify({ private: true, type: "module" }),
@@ -29,6 +37,30 @@ try {
     [
       "install",
       "--offline",
+      "--ignore-scripts",
+      "--no-fund",
+      "--no-audit",
+      ...archives.slice(0, 2),
+    ],
+    cwd,
+  );
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+import {createIterHint} from '@iterhint/dom';
+import {existsSync} from 'node:fs'
+if(typeof createIterHint!=='function'||existsSync('node_modules/react')||!existsSync(new URL(import.meta.resolve('@iterhint/dom/styles.css'))))throw Error('DOM package isolation failed')
+`,
+    ],
+    { cwd },
+  );
+  npm(
+    [
+      "install",
+      "--prefer-offline",
       "--ignore-scripts",
       "--no-fund",
       "--no-audit",
@@ -52,7 +84,7 @@ try {
     stdio: "inherit",
   });
   console.log(
-    "Both IterHint archives installed and imported in an isolated consumer",
+    "All archives installed. Verified standalone DOM and React imports.",
   );
 } finally {
   if (
