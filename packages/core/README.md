@@ -2,7 +2,7 @@
 
 A framework-independent controller for interactive guides. The host supplies immutable state and confirms success.
 
-`npm install @iterhint/core`
+`npm install @iterhint/core` or `bun add @iterhint/core`
 
 ```js
 import { createController } from "@iterhint/core"

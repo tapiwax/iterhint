@@ -30,14 +30,14 @@ The browser adapters use stable tasks and controls marked with `data-iterhint`. 
 
 Choose the command for your application. All packages use ESM.
 
-| Environment | Install |
-| --- | --- |
-| JavaScript or TypeScript | `npm install @iterhint/dom` |
-| React | `npm install @iterhint/react` |
-| Vue | `npm install @iterhint/vue @iterhint/dom` |
-| Angular | `npm install @iterhint/angular @iterhint/dom` |
-| Svelte | `npm install @iterhint/svelte @iterhint/dom` |
-| Custom renderer | `npm install @iterhint/core` |
+| Environment | npm | Bun |
+| --- | --- | --- |
+| JavaScript or TypeScript | `npm install @iterhint/dom` | `bun add @iterhint/dom` |
+| React | `npm install @iterhint/react` | `bun add @iterhint/react` |
+| Vue | `npm install @iterhint/vue @iterhint/dom` | `bun add @iterhint/vue @iterhint/dom` |
+| Angular | `npm install @iterhint/angular @iterhint/dom` | `bun add @iterhint/angular @iterhint/dom` |
+| Svelte | `npm install @iterhint/svelte @iterhint/dom` | `bun add @iterhint/svelte @iterhint/dom` |
+| Custom renderer | `npm install @iterhint/core` | `bun add @iterhint/core` |
 
 Import `@iterhint/react/styles.css` once for React or `@iterhint/dom/styles.css` for the other browser integrations.
 

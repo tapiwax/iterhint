@@ -2,7 +2,7 @@
 
 Add contextual task guides to React with a virtual cursor, keyboard navigation, adaptive hints and an inactivity spotlight. No AI service required.
 
-`npm install @iterhint/react`
+`npm install @iterhint/react` or `bun add @iterhint/react`
 
 ## Minimal React example
 
