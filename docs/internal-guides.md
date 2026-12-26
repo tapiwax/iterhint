@@ -53,3 +53,47 @@ Keep each snapshot immutable and limited to the data required by the guide.
   state through a full page reload.
 
 Run npm run verify to test the demo, journey fixture and isolated package installation.
+
+## Browser workflows in local development
+
+Use createIterHint in plain JavaScript, useBrowserGuide in React, useIterHint in Vue,
+injectIterHint in Angular or the iterHint Svelte action. React's useBrowserGuide returns
+a ref to a DOM instance and renders its own controls. Pass a mounted trigger element,
+keep task definitions stable, and pass an immutable snapshot as initial on each render.
+Existing React useIterHint integrations can continue using their React-rendered controls.
+The Svelte action accepts an onMount callback that receives the browser instance.
+
+Each browser task may supply controls keyed by step target IDs. Unmapped IDs use
+data-iterhint. Strings are CSS selectors. Regular expressions match aria-label, title
+or control text. The current open dialog takes precedence inside the configured root.
+Use observeAttributes in instance options to include application-specific markers.
+
+```ts
+const exportOptions = {
+  controls: { save: /^Export$/, open: "#open-report" },
+  visibleWhen: "[data-can-export]",
+  recovery: {
+    error: "#export-error",
+    disabledText: "Select a date range first.",
+    prerequisites: [{ target: "open", instruction: "Reopen the report." }]
+  },
+  revision: state => state.recordId,
+  recommendWhen: state => state.ready,
+  completeOn: {
+    event: "report-exported",
+    matches: (event, state) => event.detail.operationId === state.pendingId
+  }
+}
+```
+
+Spread these options into a task with a save target. Dispatch completion events on
+document after confirmed success. Use a unique operation ID. The succeeded predicate
+also remains active. onActivate(stepId, event) observes clicks including child icons.
+Let the host update the snapshot to advance. Use available for permissions and
+visibleWhen for menu discovery. A revision change starts a fresh baseline.
+
+Use review keyed by step ID with withoutTarget to show instructions during a handoff.
+Keep the step's logical target ID. A sensitive review offers Finish guide and calls
+onGuidanceFinished without invoking the task's confirmation or showing success.
+Call instance.register(tasks) to merge task groups and invoke the returned cleanup
+function when their owner unmounts. IDs must be unique across groups.

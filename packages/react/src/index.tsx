@@ -8,7 +8,17 @@ export * from "./ui.js";
 export type { Guide, Step, Progress } from "@iterhint/core";
 
 import type { Task as BrowserTask } from "@iterhint/dom";
-export type Task<S> = BrowserTask<S> & {
+export type Task<S> = Omit<
+  BrowserTask<S>,
+  | "controls"
+  | "completeOn"
+  | "onActivate"
+  | "visibleWhen"
+  | "review"
+  | "recovery"
+  | "revision"
+  | "onGuidanceFinished"
+> & {
   initialFocus?: GuideOption["initialFocus"];
 };
 

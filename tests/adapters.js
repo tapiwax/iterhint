@@ -11,11 +11,17 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { injectIterHint } from "@iterhint/angular";
 import { mount, unmount } from "svelte";
 import App from "./adapter.svelte";
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { useBrowserGuide } from "@iterhint/react";
 const tasks = [
   {
     id: "create",
     title: "Create",
     description: "Example",
+    controls: { save: /^Save$/ },
+    onActivate: () => window.activations++,
+
     success: "Saved",
     steps: [
       {
@@ -38,10 +44,32 @@ const opts = (initial) => ({
 const html =
   '<button id="help">Help</button><button data-iterhint="save">Save</button>';
 window.setup = async (name) => {
-  if (name === "dom") {
-    root.innerHTML = html;
+  window.activations = 0;
+  if (name === "react") {
+    const app = createRoot(root);
+    function Screen() {
+      const [n, set] = React.useState(0);
+      const [trigger, bind] = React.useState(null);
+      useBrowserGuide({ ...opts(n), trigger });
+      return React.createElement(
+        "div",
+        null,
+        React.createElement("button", { ref: bind }, "Help"),
+        React.createElement("button", { onClick: () => set(n + 1) }, "Save"),
+      );
+    }
+    app.render(React.createElement(Screen));
+    window.dispose = () => app.unmount();
+  } else if (name === "dom") {
+    root.innerHTML = html.replace(
+      ">Save</button>",
+      "><span>Save</span></button>",
+    );
     let n = 0;
-    const api = createIterHint(opts(n));
+    const api = createIterHint({
+      ...opts(n),
+      observeAttributes: ["data-ready"],
+    });
     root.lastChild.onclick = () => api.update(++n);
     window.api = api;
     window.dispose = api.destroy;

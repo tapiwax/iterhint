@@ -48,6 +48,7 @@ export type Options<S> = {
   searchable?: boolean;
   scope?: string;
   busy?: boolean;
+  observeAttributes?: readonly string[];
 };
 export type IterHint<S> = ReturnType<typeof createIterHint<S>>;
 
@@ -100,10 +101,15 @@ export function createIterHint<S>(options: Options<S>) {
     finished = false,
     destroyed = false;
   let listed: Task<S>[] = [];
-  let menu: (() => void) | undefined,
+  let menu: ReturnType<typeof directory<S>> | undefined,
     summary = false;
 
+  let scan: Map<Control, HTMLElement[]> | undefined;
+  let activeSurface: HTMLElement | undefined;
   function surface() {
+    return activeSurface ?? findSurface();
+  }
+  function findSurface() {
     return (
       Array.from(
         root.querySelectorAll<HTMLElement>(
@@ -115,12 +121,14 @@ export function createIterHint<S>(options: Options<S>) {
     );
   }
   function candidates(selector: Control) {
+    const cached = scan?.get(selector);
+    if (cached) return cached;
     const nodes = surface().querySelectorAll<HTMLElement>(
       typeof selector === "string"
         ? selector
         : "button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=menuitem],[role=option]",
     );
-    return Array.from(nodes).filter(
+    const found = Array.from(nodes).filter(
       (el) =>
         !el.closest(".ih-panel,.ih-prompt") &&
         el !== trigger &&
@@ -132,6 +140,8 @@ export function createIterHint<S>(options: Options<S>) {
             },
           )),
     );
+    scan?.set(selector, found);
+    return found;
   }
   const allowed = (task: Task<S>) => task.available?.(state) ?? true;
   const available = () =>
@@ -142,7 +152,7 @@ export function createIterHint<S>(options: Options<S>) {
     );
 
   function close() {
-    menu?.();
+    menu?.close();
     menu = undefined;
   }
   let stopListening: (() => void) | undefined;
@@ -202,6 +212,7 @@ export function createIterHint<S>(options: Options<S>) {
   }
   function show(done = false) {
     if (destroyed) return;
+    const restore = menu?.snapshot();
     close();
     const choices = available();
     listed = choices;
@@ -225,6 +236,7 @@ export function createIterHint<S>(options: Options<S>) {
       done && run?.parent && choices.includes(run.parent.task)
         ? resumeParent
         : undefined,
+      restore,
     );
   }
   const open = () => show(finished);
@@ -312,13 +324,20 @@ export function createIterHint<S>(options: Options<S>) {
     if (!frame) frame = requestAnimationFrame(position);
   }
   const resize = new ResizeObserver(schedule);
+  let pending = 0;
   const observer = new MutationObserver((records) => {
+    if (pending || (!run && !tasks.some((t) => t.visibleWhen))) return;
     if (
       records.some(
-        (m) => !panel.contains(m.target) && !cursor.contains(m.target),
+        ({ target: node }) =>
+          !panel.contains(node) &&
+          !cursor.contains(node) &&
+          node !== spot &&
+          node !== trigger,
       )
-    )
-      render();
+    ) {
+      pending = requestAnimationFrame(render);
+    }
   });
   const lifetime = new AbortController();
   for (const event of [
@@ -381,6 +400,20 @@ export function createIterHint<S>(options: Options<S>) {
     last.current = null;
   }
   function render() {
+    if (destroyed) return;
+    cancelAnimationFrame(pending);
+    pending = 0;
+    scan = new Map();
+    try {
+      if (run || tasks.some((t) => t.visibleWhen))
+        activeSurface = findSurface();
+      refresh();
+    } finally {
+      scan = undefined;
+      activeSurface = undefined;
+    }
+  }
+  function refresh() {
     if (destroyed) return;
     if (menu) {
       const next = available();
@@ -493,7 +526,9 @@ export function createIterHint<S>(options: Options<S>) {
       next?.closest<HTMLElement>(
         "dialog[open],[role=dialog],[role=alertdialog]",
       ) ??
-      (review?.withoutTarget ? surface() : document.body);
+      (surface().matches("dialog[open],[role=dialog],[role=alertdialog]")
+        ? surface()
+        : document.body);
     const moved = target !== next || panel.parentElement !== host;
     if (moved) {
       untrack?.();
@@ -575,6 +610,10 @@ export function createIterHint<S>(options: Options<S>) {
     characterData: true,
     attributes: true,
     attributeFilter: [
+      ...(options.observeAttributes ?? []),
+      "id",
+      "role",
+      "style",
       "hidden",
       "class",
       "disabled",
@@ -619,6 +658,7 @@ export function createIterHint<S>(options: Options<S>) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      cancelAnimationFrame(pending);
       observer.disconnect();
       lifetime.abort();
       trigger?.removeEventListener("click", open);

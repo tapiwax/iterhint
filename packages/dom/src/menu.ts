@@ -24,6 +24,7 @@ export function directory<S>(
   summary: boolean,
   searchable?: boolean,
   back?: () => void,
+  restore?: { query: string; searching: boolean; id?: string },
 ) {
   const dialog = el("dialog", "ih-panel");
   dialog.setAttribute("aria-label", title);
@@ -48,7 +49,12 @@ export function directory<S>(
   search.type = "search";
   search.placeholder = "Search guides";
   search.setAttribute("aria-label", "Search guides");
-  if (!summary && (searchable ?? tasks.length > 8)) dialog.append(search);
+  search.value = restore?.query ?? "";
+  if (
+    !summary &&
+    (searchable ?? (tasks.length > 8 || !!search.value || restore?.searching))
+  )
+    dialog.append(search);
   const list = el("ul", "ih-list");
   list.setAttribute(
     "aria-label",
@@ -96,6 +102,7 @@ export function directory<S>(
       if (!summary && t.category && t.category !== rows[n - 1]?.category)
         li.append(el("h3", "ih-category", t.category));
       const option = button("", () => choose(t.id), "ih-option");
+      option.dataset.task = t.id;
       const copy = el("span", "ih-copy"),
         text = el("span", "ih-text");
       text.append(
@@ -178,11 +185,25 @@ export function directory<S>(
     list.querySelector("button") ??
     dialog.querySelector<HTMLButtonElement>(".ih-footer button") ??
     exit;
-  first.autofocus = true;
+  const previous = restore?.id
+    ? Array.from(list.querySelectorAll("button")).find(
+        (b) => b.dataset.task === restore.id,
+      )
+    : undefined;
+  const focus =
+    restore?.searching && search.parentElement ? search : (previous ?? first);
+  focus.autofocus = true;
   dialog.showModal();
-  return () => {
-    resize.disconnect();
-    dialog.close();
-    dialog.remove();
+  return {
+    snapshot: () => ({
+      query: search.value,
+      searching: document.activeElement === search,
+      id: (document.activeElement as HTMLElement | null)?.dataset.task,
+    }),
+    close: () => {
+      resize.disconnect();
+      dialog.close();
+      dialog.remove();
+    },
   };
 }

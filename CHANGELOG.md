@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10 (internal)
+
+Batch DOM observations, reuse lookups per render, preserve directory focus and test the shared runtime across frameworks.
+
 ## 0.1.9 (internal)
 
 Register task groups with cleanup, refresh recommendations from state, and reset session baselines on record changes.

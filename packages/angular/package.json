@@ -1,6 +1,6 @@
 {
   "name": "@iterhint/angular",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "type": "module",
   "files": [
     "dist"
@@ -38,7 +38,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@iterhint/dom": "0.1.9"
+    "@iterhint/dom": "0.1.10"
   },
   "peerDependencies": {
     "@angular/core": ">=20"

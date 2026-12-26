@@ -50,7 +50,7 @@ try {
     },
   });
   const code = (Array.isArray(bundle) ? bundle[0] : bundle).output[0].code;
-  for (const framework of ["dom", "vue", "angular", "svelte"]) {
+  for (const framework of ["dom", "react", "vue", "angular", "svelte"]) {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     page.setDefaultTimeout(5000);
     const errors = [];
@@ -86,13 +86,17 @@ try {
       await click("Help");
       await page.keyboard.press("Enter");
     }
-    await click("Save");
+    if (framework === "dom")
+      await page.locator("button span").filter({ hasText: "Save" }).click();
+    else await click("Save");
+    assert.equal(await page.evaluate(() => window.activations), 1);
     await page.getByRole("dialog", { name: "Saved" }).waitFor();
     await click("Dismiss");
     await click("Help");
     await page.keyboard.press("Enter");
     await click("Pause");
     await click("Resume");
+    if (framework === "dom") await checkWorkflow(page, click);
     await page.evaluate(() => window.dispose());
     await page.locator(".ih-prompt").waitFor({ state: "detached" });
     assert.equal(
@@ -108,4 +112,101 @@ try {
   }
 } finally {
   await browser.close();
+}
+
+async function checkWorkflow(page, click) {
+  await page.evaluate(() => {
+    const a = window.api;
+    a.end();
+    document
+      .querySelector("app-root")
+      .insertAdjacentHTML(
+        "beforeend",
+        '<button id="reopen">Reopen</button><section role="dialog" hidden><button id="inside" disabled>Save</button><div role="alert"></div></section>',
+      );
+    const base = {
+      id: "export",
+      title: "Export",
+      description: "Download",
+      success: "Exported",
+      steps: [
+        {
+          id: "save",
+          target: "save",
+          instruction: "Save export",
+          satisfied: () => false,
+        },
+      ],
+      succeeded: (now, initial) => now > initial,
+      revision: (n) => n,
+      controls: { save: /^Save$/, open: "#reopen" },
+      recovery: {
+        disabledText: "Blocked",
+        error: "[role=alert]",
+        prerequisites: [{ target: "open", instruction: "Reopen the form" }],
+      },
+    };
+    window.removeTasks = a.register([
+      {
+        ...base,
+        visibleWhen: "[data-ready]",
+        recommendWhen: (n) => n === 2,
+        completeOn: {
+          event: "saved",
+          matches: (e, state) => e.detail === state,
+        },
+      },
+      {
+        ...base,
+        id: "review",
+        title: "Review",
+        review: { save: { withoutTarget: true, sensitive: true } },
+        onGuidanceFinished: () => (window.reviewed = true),
+      },
+    ]);
+  });
+  await click("Help");
+  const input = page.getByRole("searchbox");
+  await input.fill("exp");
+  await page.getByRole("status").waitFor();
+  await page.evaluate(() =>
+    document.querySelector("#reopen").setAttribute("data-ready", ""),
+  );
+  await page.locator(".ih-option").filter({ hasText: "Export" }).waitFor();
+  await page.evaluate(() => window.api.update(2));
+  await page.locator(".ih-option").filter({ hasText: "Recommended" }).waitFor();
+  assert.equal(await input.inputValue(), "exp");
+  assert(await input.evaluate((el) => document.activeElement === el));
+  await input.press("Enter");
+  await page.evaluate(() => (document.querySelector("section").hidden = false));
+  await page.getByText("Blocked", { exact: true }).waitFor();
+  await page.evaluate(
+    () => (document.querySelector("[role=alert]").textContent = "Invalid"),
+  );
+  await page.locator("[role=alert][data-iterhint-target]").waitFor();
+  await page.evaluate(() => {
+    document.querySelector("section").hidden = true;
+    document.querySelector("[data-iterhint]").hidden = true;
+  });
+  await page.getByText("Reopen the form", { exact: true }).waitFor();
+  await page.evaluate(() => {
+    window.api.update(3);
+    document.dispatchEvent(new CustomEvent("saved", { detail: 2 }));
+  });
+  assert.equal(await page.locator(".ih-panel").count(), 0);
+  await page.evaluate(() =>
+    document.dispatchEvent(new CustomEvent("saved", { detail: 3 })),
+  );
+  await page.getByText("Exported", { exact: true }).waitFor();
+  await click("Dismiss");
+  await page.evaluate(() => window.api.start("review"));
+  await click("Finish guide");
+  assert(await page.evaluate(() => window.reviewed));
+  assert.equal(await page.locator(".ih-panel").count(), 0);
+  await page.evaluate(() => {
+    window.removeTasks();
+    window.api.open();
+  });
+  assert.equal(await page.locator(".ih-option").count(), 1);
+  await page.keyboard.press("Escape");
 }
