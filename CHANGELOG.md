@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 (internal)
+
+Register task groups with cleanup, refresh recommendations from state, and reset session baselines on record changes.
+
 ## 0.1.8 (internal)
 
 Match host completion events to sessions, allow unanchored review prompts and finish sensitive guidance separately from task success.

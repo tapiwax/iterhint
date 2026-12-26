@@ -93,7 +93,7 @@ export function useIterHint<S>(
     id: task.id,
     title: task.title,
     category: task.category,
-    recommended: task.recommended,
+    recommended: task.recommendWhen?.(snapshot) ?? task.recommended,
     description: task.description,
     stepCount: task.steps.length,
     initialFocus: task.initialFocus,

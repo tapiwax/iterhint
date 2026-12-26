@@ -1,6 +1,6 @@
 {
   "name": "@iterhint/svelte",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "type": "module",
   "files": [
     "dist"
@@ -38,7 +38,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@iterhint/dom": "0.1.8"
+    "@iterhint/dom": "0.1.9"
   },
   "peerDependencies": {
     "svelte": "^5.0.0"

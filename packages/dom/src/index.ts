@@ -31,6 +31,8 @@ export type Task<S> = Guide<S> & {
   success: string;
   category?: string;
   recommended?: boolean;
+  recommendWhen?: (state: S) => boolean;
+  revision?: (state: S) => string | number;
   suggestions?: readonly string[];
   available?: (state: S) => boolean;
   confirmation?: (
@@ -51,7 +53,8 @@ export type IterHint<S> = ReturnType<typeof createIterHint<S>>;
 
 /** Call after mounting. Supply immutable snapshots, including changes to permissions. */
 export function createIterHint<S>(options: Options<S>) {
-  const { tasks, root = document.body, trigger } = options;
+  const { root = document.body, trigger } = options;
+  let tasks = [...options.tasks];
   if (new Set(tasks.map((t) => t.id)).size !== tasks.length)
     throw Error("Use unique IterHint task IDs");
   tasks.forEach(validateGuide);
@@ -59,6 +62,39 @@ export function createIterHint<S>(options: Options<S>) {
     scope = options.scope,
     busy = options.busy;
   type Run = { task: Task<S>; initial: S; parent?: Run };
+  function register(additions: readonly Task<S>[]) {
+    if (destroyed) throw Error("Guide has been destroyed");
+    const ids = new Set(tasks.map((task) => task.id));
+    for (const task of additions) {
+      validateGuide(task);
+      if (ids.has(task.id)) throw Error("Duplicate task: " + task.id);
+      ids.add(task.id);
+    }
+    const added = new Set(additions);
+    tasks.push(...added);
+    render();
+    let disposed = false;
+    return () => {
+      if (disposed || destroyed) return;
+      disposed = true;
+      tasks = tasks.filter((t) => !added.has(t));
+      for (let session = run; session; session = session.parent) {
+        if (added.has(session.task)) {
+          end();
+          break;
+        }
+      }
+      render();
+    };
+  }
+  function recommended(task: Task<S>) {
+    return task.recommendWhen?.(state) ?? !!task.recommended;
+  }
+  let recommendations: boolean[] = [];
+  function changedRecord(session: Run) {
+    const revision = session.task.revision;
+    return revision && revision(session.initial) !== revision(state);
+  }
   let run: Run | undefined,
     paused = false,
     finished = false,
@@ -169,6 +205,7 @@ export function createIterHint<S>(options: Options<S>) {
     close();
     const choices = available();
     listed = choices;
+    recommendations = choices.map(recommended);
     if (!choices.length && !done) return;
     const task = run?.task;
     const rows = done
@@ -180,7 +217,7 @@ export function createIterHint<S>(options: Options<S>) {
     resetIdle();
     menu = directory(
       done ? task!.success : "Guide me",
-      rows,
+      rows.map((t) => ({ ...t, recommended: recommended(t) })),
       (id) => start(id),
       done ? end : close,
       done,
@@ -347,7 +384,12 @@ export function createIterHint<S>(options: Options<S>) {
     if (destroyed) return;
     if (menu) {
       const next = available();
-      if (next.length !== listed.length || next.some((t, i) => listed[i] !== t))
+      if (
+        next.length !== listed.length ||
+        next.some(
+          (t, i) => listed[i] !== t || recommendations[i] !== recommended(t),
+        )
+      )
         show(summary);
     }
     if (trigger) {
@@ -355,8 +397,21 @@ export function createIterHint<S>(options: Options<S>) {
       if (trigger.hidden !== hidden) trigger.hidden = hidden;
     }
     if (!run) return;
+    for (
+      let session: Run | undefined = run;
+      session;
+      session = session.parent
+    ) {
+      if (!allowed(session.task)) return end();
+      if (changedRecord(session)) {
+        close();
+        run = { task: session.task, initial: state };
+        paused = finished = false;
+        watchResult(run);
+        break;
+      }
+    }
     const { task, initial, parent } = run;
-    if (!allowed(task)) return end();
     if (finished) return;
     const progress = nextStep(task, state, initial);
     if (progress.status === "done") {
@@ -543,6 +598,7 @@ export function createIterHint<S>(options: Options<S>) {
   render();
   return {
     open,
+    register,
     start: (id: string) => start(id),
     startNested: (id: string) => start(id, true),
     resumeParent,
