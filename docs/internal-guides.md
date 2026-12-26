@@ -54,7 +54,7 @@ Keep each snapshot immutable and limited to the data required by the guide.
 
 Run npm run verify to test the demo, journey fixture and isolated package installation.
 
-## Browser workflows in local development
+## Browser workflows
 
 Use createIterHint in plain JavaScript, useBrowserGuide in React, useIterHint in Vue,
 injectIterHint in Angular or the iterHint Svelte action. React's useBrowserGuide returns

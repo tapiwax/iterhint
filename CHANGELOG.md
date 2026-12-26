@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.10 (internal)
+## 0.1.10
+
+Includes the guide improvements from internal milestones 0.1.6 through 0.1.9.
 
 Batch DOM observations, reuse lookups per render, preserve directory focus and test the shared runtime across frameworks.
 
