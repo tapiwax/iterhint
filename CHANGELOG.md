@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 (internal)
+
+Resolve controls in the active dialog by selector or label, observe task visibility and recognise nested activations.
+
 ## 0.1.5 · 16 December 2026
 
 Includes the internal milestones below from 0.1.1 through 0.1.4.

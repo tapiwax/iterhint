@@ -234,7 +234,7 @@ export function spotlightMask(target: HTMLElement, hint: HTMLElement | null) {
   return layers.join(", ");
 }
 
-function usable(el: HTMLElement) {
+export function usable(el: HTMLElement) {
   return (
     !el.closest(
       '[hidden],[inert],[aria-hidden="true"],[data-closed],[data-ending-style],:disabled,[aria-disabled="true"]',

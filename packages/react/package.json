@@ -1,6 +1,6 @@
 {
   "name": "@iterhint/react",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "type": "module",
   "files": [
     "dist"
@@ -18,9 +18,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@iterhint/core": "0.1.5",
+    "@iterhint/core": "0.1.6",
     "lucide-react": "^1.91.0",
-    "@iterhint/dom": "0.1.5"
+    "@iterhint/dom": "0.1.6"
   },
   "peerDependencies": {
     "react": "^18.3 || ^19",

@@ -1,5 +1,6 @@
 import { nextStep, validateGuide, type Guide } from "@iterhint/core";
 import {
+  usable,
   type Placement,
   openPanel,
   trackPanel,
@@ -7,7 +8,12 @@ import {
   spotlightMask,
 } from "./shared.js";
 import { directory, el, button } from "./menu.js";
+export type Control = string | RegExp;
 export type Task<S> = Guide<S> & {
+  controls?: Record<string, Control>;
+  visibleWhen?: Control;
+  onActivate?: (stepId: string, event: MouseEvent) => void;
+
   title: string;
   description: string;
   success: string;
@@ -48,7 +54,45 @@ export function createIterHint<S>(options: Options<S>) {
   let listed: Task<S>[] = [];
   let menu: (() => void) | undefined,
     summary = false;
-  const available = () => tasks.filter((t) => t.available?.(state) ?? true);
+
+  function surface() {
+    return (
+      Array.from(
+        root.querySelectorAll<HTMLElement>(
+          "dialog[open],[role=dialog],[role=alertdialog]",
+        ),
+      )
+        .reverse()
+        .find((el) => !el.closest(".ih-panel,.ih-prompt") && usable(el)) ?? root
+    );
+  }
+  function candidates(selector: Control) {
+    const nodes = surface().querySelectorAll<HTMLElement>(
+      typeof selector === "string"
+        ? selector
+        : "button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=menuitem],[role=option]",
+    );
+    return Array.from(nodes).filter(
+      (el) =>
+        !el.closest(".ih-panel,.ih-prompt") &&
+        el !== trigger &&
+        (typeof selector === "string" ||
+          [el.getAttribute("aria-label"), el.title, el.textContent].some(
+            (label) => {
+              selector.lastIndex = 0;
+              return label && selector.test(label.trim().replace(/\s+/g, " "));
+            },
+          )),
+    );
+  }
+  const allowed = (task: Task<S>) => task.available?.(state) ?? true;
+  const available = () =>
+    tasks.filter(
+      (t) =>
+        allowed(t) &&
+        (!t.visibleWhen || candidates(t.visibleWhen).some(usable)),
+    );
+
   function close() {
     menu?.();
     menu = undefined;
@@ -228,8 +272,26 @@ export function createIterHint<S>(options: Options<S>) {
       { capture: true, passive: true, signal: lifetime.signal },
     );
   }
+  let activation: string | undefined;
+  root.addEventListener(
+    "click",
+    (event) => {
+      if (
+        !run ||
+        paused ||
+        finished ||
+        busy ||
+        !activation ||
+        !target ||
+        !event.composedPath().includes(target) ||
+        event.composedPath().includes(panel)
+      )
+        return;
+      run.task.onActivate?.(activation, event);
+    },
+    { capture: true, signal: lifetime.signal },
+  );
   function clear() {
-    observer.disconnect();
     resize.disconnect();
     cancelAnimationFrame(frame);
     frame = 0;
@@ -245,13 +307,18 @@ export function createIterHint<S>(options: Options<S>) {
   }
   function render() {
     if (destroyed) return;
+    if (menu) {
+      const next = available();
+      if (next.length !== listed.length || next.some((t, i) => listed[i] !== t))
+        show(summary);
+    }
     if (trigger) {
       const hidden = available().length === 0;
       if (trigger.hidden !== hidden) trigger.hidden = hidden;
     }
     if (!run) return;
     const { task, initial, parent } = run;
-    if (!available().includes(task)) return end();
+    if (!allowed(task)) return end();
     if (finished) return;
     const progress = nextStep(task, state, initial);
     if (progress.status === "done") {
@@ -262,18 +329,26 @@ export function createIterHint<S>(options: Options<S>) {
     }
     const active = progress.status === "active" ? progress : undefined;
     const current = active?.step;
-    const nodes = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-iterhint]"),
+    const bound = Array.from(
+      surface().querySelectorAll<HTMLElement>("[data-iterhint]"),
     );
+    const lookup = (id: string) => {
+      const selector = task.controls?.[id];
+      return selector
+        ? candidates(selector)
+        : bound.filter((el) => el.dataset.iterhint === id);
+    };
+    const primary = current ? lookup(current.target) : [];
+    const alternate = current?.fallback ? lookup(current.fallback.target) : [];
+    const nodes = [...primary, ...alternate];
     const result =
       current && !paused
-        ? resolveTarget(
-            nodes,
-            current.target,
-            current.fallback?.target,
-            (n) => n.dataset.iterhint,
+        ? resolveTarget(nodes, current.target, current.fallback?.target, (n) =>
+            primary.includes(n) ? current.target : current.fallback?.target,
           )
         : undefined;
+    activation =
+      result?.alternative || result?.prerequisite ? undefined : current?.id;
     const next = result?.target;
     const host =
       (paused ? panel.parentElement : null) ??
@@ -334,25 +409,33 @@ export function createIterHint<S>(options: Options<S>) {
       position();
       untrack = trackPanel(panel, target ?? null, !paused, last);
     }
-    observer.observe(root, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: [
-        "hidden",
-        "class",
-        "data-iterhint",
-        "aria-hidden",
-        "aria-expanded",
-        "aria-disabled",
-        "disabled",
-        "inert",
-        "open",
-        "data-ending-style",
-        "data-closed",
-      ],
-    });
   }
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: [
+      "hidden",
+      "class",
+      "disabled",
+      "aria-disabled",
+      "aria-expanded",
+      "aria-controls",
+      "aria-hidden",
+      "inert",
+      "data-iterhint",
+      "data-closed",
+      "data-state",
+      "data-ending-style",
+      "open",
+      "aria-label",
+      "title",
+      "aria-invalid",
+      "aria-selected",
+      "aria-busy",
+    ],
+  });
   render();
   return {
     open,
@@ -370,20 +453,13 @@ export function createIterHint<S>(options: Options<S>) {
       }
       const changed = busy !== context.busy && "busy" in context;
       if (changed) busy = context.busy;
-      if (menu) {
-        const next = available();
-        if (
-          next.length !== listed.length ||
-          next.some((t, i) => listed[i] !== t)
-        )
-          show(summary);
-      }
       render();
       if (changed) resetIdle();
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      observer.disconnect();
       lifetime.abort();
       trigger?.removeEventListener("click", open);
       end();

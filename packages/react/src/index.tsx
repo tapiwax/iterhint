@@ -194,3 +194,29 @@ export function useWorkspaceCompletion(scope: string) {
     ) : null,
   };
 }
+
+import {
+  createIterHint,
+  type Options as BrowserOptions,
+  type IterHint,
+} from "@iterhint/dom";
+import { useRef } from "react";
+/** DOM integration for existing markup. Keep task definitions stable across renders. */
+export function useBrowserGuide<S>(options: BrowserOptions<S>) {
+  const guide = useRef<IterHint<S> | null>(null);
+  useLayoutEffect(() => {
+    const instance = createIterHint(options);
+    guide.current = instance;
+    return () => {
+      instance.destroy();
+      guide.current = null;
+    };
+  }, [options.tasks, options.root, options.trigger, options.searchable]);
+  useLayoutEffect(() =>
+    guide.current?.update(options.initial, {
+      busy: options.busy,
+      scope: options.scope,
+    }),
+  );
+  return guide;
+}
