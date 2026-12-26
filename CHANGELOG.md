@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (internal)
+
+Match host completion events to sessions, allow unanchored review prompts and finish sensitive guidance separately from task success.
+
 ## 0.1.7 (internal)
 
 Offer opt-in prerequisite recovery, blocked control explanations and scoped error targets without advancing the task.

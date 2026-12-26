@@ -10,6 +10,12 @@ import {
 import { directory, el, button } from "./menu.js";
 export type Control = string | RegExp;
 export type Task<S> = Guide<S> & {
+  completeOn?: {
+    event: string;
+    matches: (event: Event, state: S, initial: S) => boolean;
+  };
+  review?: Record<string, { withoutTarget?: boolean; sensitive?: boolean }>;
+  onGuidanceFinished?: () => void;
   recovery?: {
     error?: Control;
     errorText?: string;
@@ -103,7 +109,31 @@ export function createIterHint<S>(options: Options<S>) {
     menu?.();
     menu = undefined;
   }
+  let stopListening: (() => void) | undefined;
+  function finishTask() {
+    stopListening?.();
+    finished = true;
+    clear();
+    show(true);
+  }
+  function watchResult(session: Run) {
+    stopListening?.();
+    const signal = session.task.completeOn;
+    if (!signal) return;
+    const receive = (event: Event) => {
+      if (
+        run === session &&
+        !finished &&
+        allowed(session.task) &&
+        signal.matches(event, state, session.initial)
+      )
+        finishTask();
+    };
+    document.addEventListener(signal.event, receive);
+    stopListening = () => document.removeEventListener(signal.event, receive);
+  }
   function end() {
+    stopListening?.();
     close();
     run = undefined;
     paused = false;
@@ -115,6 +145,7 @@ export function createIterHint<S>(options: Options<S>) {
     if (!parent || !available().includes(parent.task)) return false;
     close();
     run = parent;
+    watchResult(run);
     paused = finished = false;
     render();
     return true;
@@ -128,6 +159,7 @@ export function createIterHint<S>(options: Options<S>) {
         if (prev.task === task) return false;
     close();
     run = { task, initial: state, parent: nested ? run : undefined };
+    watchResult(run);
     paused = finished = false;
     render();
     return true;
@@ -328,13 +360,12 @@ export function createIterHint<S>(options: Options<S>) {
     if (finished) return;
     const progress = nextStep(task, state, initial);
     if (progress.status === "done") {
-      finished = true;
-      clear();
-      show(true);
+      finishTask();
       return;
     }
     const active = progress.status === "active" ? progress : undefined;
     const current = active?.step;
+    const review = current ? task.review?.[current.id] : undefined;
     const bound = Array.from(
       surface().querySelectorAll<HTMLElement>("[data-iterhint]"),
     );
@@ -348,7 +379,7 @@ export function createIterHint<S>(options: Options<S>) {
     const alternate = current?.fallback ? lookup(current.fallback.target) : [];
     const nodes = [...primary, ...alternate];
     const result =
-      current && !paused
+      current && !paused && !review?.withoutTarget
         ? resolveTarget(nodes, current.target, current.fallback?.target, (n) =>
             primary.includes(n) ? current.target : current.fallback?.target,
           )
@@ -356,7 +387,7 @@ export function createIterHint<S>(options: Options<S>) {
     let next = result?.target;
     let recoveryText: string | undefined;
     const recovery = task.recovery;
-    if (!paused && !busy && recovery) {
+    if (!paused && !busy && recovery && !review?.withoutTarget) {
       const error =
         recovery.error &&
         candidates(recovery.error).find(
@@ -395,7 +426,11 @@ export function createIterHint<S>(options: Options<S>) {
       }
     }
     activation =
-      recoveryText || result?.alternative || result?.prerequisite
+      review?.sensitive ||
+      review?.withoutTarget ||
+      recoveryText ||
+      result?.alternative ||
+      result?.prerequisite
         ? undefined
         : current?.id;
     const host =
@@ -403,7 +438,7 @@ export function createIterHint<S>(options: Options<S>) {
       next?.closest<HTMLElement>(
         "dialog[open],[role=dialog],[role=alertdialog]",
       ) ??
-      document.body;
+      (review?.withoutTarget ? surface() : document.body);
     const moved = target !== next || panel.parentElement !== host;
     if (moved) {
       untrack?.();
@@ -445,10 +480,30 @@ export function createIterHint<S>(options: Options<S>) {
             current?.instruction ??
             "Waiting for confirmation…"),
     );
-    action =
-      target && current && activation
-        ? task.confirmation?.(current.id, state)
-        : undefined;
+    action = undefined;
+    if (
+      !paused &&
+      current &&
+      !recoveryText &&
+      !result?.alternative &&
+      !result?.prerequisite &&
+      (target || review?.withoutTarget)
+    ) {
+      if (review?.sensitive) {
+        set(
+          message,
+          current.instruction +
+            " Finishing the guide leaves the decision to you.",
+        );
+        action = {
+          label: "Finish guide",
+          confirm: () => {
+            if (!resumeParent()) end();
+            task.onGuidanceFinished?.();
+          },
+        };
+      } else action = task.confirmation?.(current.id, state);
+    }
     confirm.hidden = !action;
     confirm.disabled = !!busy;
     if (action) set(confirm, action.label);
