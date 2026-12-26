@@ -304,3 +304,40 @@ aside input {
     flex-basis: 100%;
   }
 }
+
+main > header a {
+  color: var(--ih-muted);
+  margin-left: 10px;
+  text-underline-offset: 4px;
+}
+.workflows .tools {
+  margin: 0;
+  gap: 10px;
+}
+.workflows > p {
+  margin: 18px 0;
+  color: var(--ih-muted);
+}
+.workflow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--ih-line);
+}
+.export-panel {
+  padding: 24px;
+  border: 1px solid var(--ih-line);
+  border-radius: 12px;
+  color: var(--ih-ink);
+  background: var(--ih-surface);
+  width: min(360px, 80vw);
+}
+.export-panel::backdrop {
+  background: #17172155;
+}
+#export-error {
+  color: var(--error);
+}

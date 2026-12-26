@@ -4,6 +4,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useIterHint, type Task } from "@iterhint/react";
 import "@iterhint/react/styles.css";
 import "./studio.css";
+import { Workflows } from "./workflows";
+const workflows = new URLSearchParams(location.search).has("workflows");
 
 const themeKey = "iterhint.studio.theme";
 
@@ -204,89 +206,99 @@ function Studio() {
   return (
     <main>
       <header>
-        <strong>IterHint</strong>
         <div>
-          <ThemeControl /> Guide me {guide.menu}
+          <strong>IterHint</strong>
+          <a href={workflows ? "./" : "?workflows"}>
+            {workflows ? "Project library" : "Workflows"}
+          </a>
+        </div>
+        <div>
+          <ThemeControl />
+          {!workflows && <>Guide me {guide.menu}</>}
         </div>
       </header>
-      <section>
-        <div className="heading">
-          <div>
-            <small>Studio / Library</small>
-            <h1>Projects</h1>
-          </div>
-          <button
-            className="primary"
-            {...guide.target("new")}
-            disabled={readonly}
-            onClick={() => changeOpen(true)}
-          >
-            New project
-          </button>
-        </div>
-        <div className="tools">
-          <input
-            {...guide.target("search")}
-            type="search"
-            aria-label="Search projects"
-            placeholder="Search projects"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && query.trim() && visible.length)
-                setMatches((n) => n + 1);
-            }}
-          />
-          <select
-            {...guide.target("filter")}
-            value={filter}
-            aria-label="Filter by colour"
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="">All colours</option>
-            {options}
-          </select>
-          {filter && (
+      {workflows ? (
+        <Workflows />
+      ) : (
+        <section>
+          <div className="heading">
+            <div>
+              <small>Studio / Library</small>
+              <h1>Projects</h1>
+            </div>
             <button
-              {...guide.target("clear")}
-              onClick={() => {
-                setFilter("");
-                setResets((n) => n + 1);
-              }}
+              className="primary"
+              {...guide.target("new")}
+              disabled={readonly}
+              onClick={() => changeOpen(true)}
             >
-              Clear filter
+              New project
             </button>
-          )}
-        </div>
-        <ul className="projects">
-          {visible.map((item) => (
-            <li key={item.name}>
-              <i data-color={item.color} />
-              {item.name}
-              <small>{item.color}</small>
-            </li>
-          ))}
-        </ul>
-        {!visible.length && <p>No matches. Change the search or filter.</p>}
-        <aside>
-          <label>
+          </div>
+          <div className="tools">
             <input
-              type="checkbox"
-              checked={readonly}
-              onChange={(e) => setReadonly(e.target.checked)}
-            />{" "}
-            Read-only mode
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={fail}
-              onChange={(e) => setFail(e.target.checked)}
-            />{" "}
-            Simulate one failed save
-          </label>
-        </aside>
-      </section>
+              {...guide.target("search")}
+              type="search"
+              aria-label="Search projects"
+              placeholder="Search projects"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && query.trim() && visible.length)
+                  setMatches((n) => n + 1);
+              }}
+            />
+            <select
+              {...guide.target("filter")}
+              value={filter}
+              aria-label="Filter by colour"
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">All colours</option>
+              {options}
+            </select>
+            {filter && (
+              <button
+                {...guide.target("clear")}
+                onClick={() => {
+                  setFilter("");
+                  setResets((n) => n + 1);
+                }}
+              >
+                Clear filter
+              </button>
+            )}
+          </div>
+          <ul className="projects">
+            {visible.map((item) => (
+              <li key={item.name}>
+                <i data-color={item.color} />
+                {item.name}
+                <small>{item.color}</small>
+              </li>
+            ))}
+          </ul>
+          {!visible.length && <p>No matches. Change the search or filter.</p>}
+          <aside>
+            <label>
+              <input
+                type="checkbox"
+                checked={readonly}
+                onChange={(e) => setReadonly(e.target.checked)}
+              />{" "}
+              Read-only mode
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={fail}
+                onChange={(e) => setFail(e.target.checked)}
+              />{" "}
+              Simulate one failed save
+            </label>
+          </aside>
+        </section>
+      )}
       {guide.cursor}
       {!open && guide.hint}
       <Dialog.Root open={open} onOpenChange={changeOpen}>
