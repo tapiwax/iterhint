@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 (internal)
+
+Offer opt-in prerequisite recovery, blocked control explanations and scoped error targets without advancing the task.
+
 ## 0.1.6 (internal)
 
 Resolve controls in the active dialog by selector or label, observe task visibility and recognise nested activations.

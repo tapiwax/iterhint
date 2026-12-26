@@ -10,6 +10,12 @@ import {
 import { directory, el, button } from "./menu.js";
 export type Control = string | RegExp;
 export type Task<S> = Guide<S> & {
+  recovery?: {
+    error?: Control;
+    errorText?: string;
+    disabledText?: string;
+    prerequisites?: readonly { target: string; instruction: string }[];
+  };
   controls?: Record<string, Control>;
   visibleWhen?: Control;
   onActivate?: (stepId: string, event: MouseEvent) => void;
@@ -205,7 +211,7 @@ export function createIterHint<S>(options: Options<S>) {
       paused ||
       document.hidden ||
       menu ||
-      target.closest("[aria-busy=true]")
+      target.closest("[aria-busy=true],:disabled,[aria-disabled=true]")
     )
       return;
     timer = window.setTimeout(() => {
@@ -347,9 +353,51 @@ export function createIterHint<S>(options: Options<S>) {
             primary.includes(n) ? current.target : current.fallback?.target,
           )
         : undefined;
+    let next = result?.target;
+    let recoveryText: string | undefined;
+    const recovery = task.recovery;
+    if (!paused && !busy && recovery) {
+      const error =
+        recovery.error &&
+        candidates(recovery.error).find(
+          (el) => usable(el) && !!el.textContent?.trim(),
+        );
+      if (error) {
+        next = error;
+        recoveryText =
+          recovery.errorText ??
+          "Check the message and correct the issue before continuing.";
+      } else if (current && !next) {
+        const blocked = primary.find(
+          (el) =>
+            el.matches(":disabled,[aria-disabled=true]") &&
+            !el.closest("[hidden],[inert],[aria-hidden=true],[data-closed]") &&
+            el.getClientRects().length &&
+            getComputedStyle(el).visibility === "visible",
+        );
+        if (blocked) {
+          next = blocked;
+          recoveryText =
+            recovery.disabledText ??
+            "Complete the required fields to enable this action.";
+        } else {
+          for (const prerequisite of recovery.prerequisites ?? []) {
+            next = lookup(prerequisite.target).find(usable);
+            if (next) {
+              recoveryText = prerequisite.instruction;
+              break;
+            }
+          }
+          if (!next)
+            recoveryText =
+              "Waiting for this control. Reopen the previous screen to continue.";
+        }
+      }
+    }
     activation =
-      result?.alternative || result?.prerequisite ? undefined : current?.id;
-    const next = result?.target;
+      recoveryText || result?.alternative || result?.prerequisite
+        ? undefined
+        : current?.id;
     const host =
       (paused ? panel.parentElement : null) ??
       next?.closest<HTMLElement>(
@@ -389,7 +437,8 @@ export function createIterHint<S>(options: Options<S>) {
       message,
       paused
         ? "Guide paused"
-        : (result?.prerequisite ??
+        : (recoveryText ??
+            result?.prerequisite ??
             (result?.alternative && target
               ? current?.fallback?.instruction
               : undefined) ??
@@ -397,7 +446,7 @@ export function createIterHint<S>(options: Options<S>) {
             "Waiting for confirmation…"),
     );
     action =
-      target && current && !result?.alternative && !result?.prerequisite
+      target && current && activation
         ? task.confirmation?.(current.id, state)
         : undefined;
     confirm.hidden = !action;
